@@ -65,7 +65,7 @@ class Tecnica(Base):
     descripcion = Column(Text, nullable=False)
 
     # Relaciones
-    videos = relationship("Video", backref="tecnica", cascade="all, delete-orphan")
+    videos = relationship("Video", backref="tecnica", cascade="all, delete-orphan", order_by="Video.idvideo")
     etiquetas = relationship("Etiqueta", secondary=tecnicas_etiquetas, backref="tecnicas", order_by="Etiqueta.orden")
     disciplinas = relationship("Disciplina", secondary=tecnicas_disciplinas, backref="tecnicas")
 
