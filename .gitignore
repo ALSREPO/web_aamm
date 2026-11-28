@@ -1,7 +1,6 @@
 # Datos sensibles
 .env
-.env.staging
-.env.main
+.env.*
 
 # Basura de Python
 __pycache__/

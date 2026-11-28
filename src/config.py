@@ -62,3 +62,6 @@ MOSTRAR_HORARIO = int(os.getenv("MOSTRAR_HORARIO"))
 # 8. Configuración para notificaciones push (VAPID keys)
 VAPID_PUBLIC_KEY = os.getenv("VAPID_PUBLIC_KEY")
 VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY")
+
+# 9. Variable de entorno (develop, staging, produccion)
+ENTORNO = os.getenv("ENTORNO", "DEVELOP").upper()
