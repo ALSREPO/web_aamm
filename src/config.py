@@ -56,3 +56,6 @@ TELEGRAM_BOT_API_KEY = os.getenv("TELEGRAM_BOT_API_KEY")
 
 # 7. Configuración para mostrar/ocultar el horario
 MOSTRAR_HORARIO = int(os.getenv("MOSTRAR_HORARIO"))
+
+# 8. Variable de entorno (develop, staging, produccion)
+ENTORNO = os.getenv("ENTORNO", "DEVELOP").upper()
