@@ -3,14 +3,14 @@ import logging
 import os
 from src.utils.auth import obtener_usuario_actual
 from fastapi import APIRouter, Depends, Request, status
-from fastapi.responses import RedirectResponse, HTMLResponse, FileResponse
+from fastapi.responses import RedirectResponse, HTMLResponse, FileResponse, Response, JSONResponse
 from fastapi.templating import Jinja2Templates
 from typing import Optional
 
 from src.models.models import Usuario
 from src.models.horarios import HorarioClase # Importa tu nuevo modelo
 from sqlalchemy import asc
-from src.config import NUMERO_TECNICAS_POR_PAGINA, LOG_FILE_PATH, MOSTRAR_HORARIO
+from src.config import NUMERO_TECNICAS_POR_PAGINA, LOG_FILE_PATH, MOSTRAR_HORARIO, ENTORNO
 
 router = APIRouter(prefix="", tags=["FrontEnd"])
 
@@ -143,16 +143,52 @@ def pagina_acerca_de(request: Request, user: Usuario = Depends(obtener_usuario_a
 
 ########################
 # Favicon (icono de la pestaña del navegador)
-@router.get("/favicon.ico", include_in_schema=False)
-async def favicon():
-    # Ojo: como FastAPI ejecuta la app desde la raíz del proyecto, 
-    # la ruta relativa sigue siendo la misma desde donde se levanta el proceso.
-    ruta_favicon = os.path.join("src", "static", "favicon.ico")
+@router.get("/favicon.svg", include_in_schema=False)
+async def get_favicon():
+    env_upper = ENTORNO.upper()
+    badge_svg = ""
     
-    if os.path.exists(ruta_favicon):
-        return FileResponse(ruta_favicon)
+    if env_upper == "DEVELOP":
+        badge_svg = '<circle cx="420" cy="92" r="64" fill="#ef4444" /><text x="420" y="116" font-family="sans-serif" font-size="72" font-weight="bold" fill="#ffffff" text-anchor="middle">D</text>'
+    elif env_upper == "STAGING":
+        badge_svg = '<circle cx="420" cy="92" r="64" fill="#f59e0b" /><text x="420" y="116" font-family="sans-serif" font-size="72" font-weight="bold" fill="#020617" text-anchor="middle">S</text>'
+
+    svg_content = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+      <rect width="512" height="512" rx="96" fill="#020617" />
+      <text x="50%" y="54%" dominant-baseline="central" text-anchor="middle" font-size="320">&#x1F94B;</text>
+      {badge_svg}
+    </svg>'''
+    return Response(content=svg_content, media_type="image/svg+xml")
+
+
+
+########################
+# Manifest (aplicacion pwa)
+@router.get("/manifest.json")
+async def get_manifest():
+    suffix = ""
+    env_upper = ENTORNO.upper()
+    if env_upper == "DEVELOP":
+        suffix = " - Dev"
+    elif env_upper == "STAGING":
+        suffix = " - Pre"
     
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    manifest_data = {
+        "name": f"AAMM{suffix}",
+        "short_name": f"AAMM{suffix}",
+        "description": " de AAMM",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#020617",
+        "theme_color": "#020617",
+        "icons": [{
+            "src": "/favicon.svg",
+            "sizes": "512x512",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }]
+    }
+    return JSONResponse(manifest_data)
 
 ########################
 # Página de visualización de logs (solo para admins)
@@ -169,7 +205,7 @@ def pagina_logs(request: Request, user: Usuario = Depends(obtener_usuario_actual
 
 @router.get("/horarios", response_class=HTMLResponse)
 async def pagina_ver_horario(request: Request, user: Usuario = Depends(obtener_usuario_actual)):
-    print(f"MOSTRAR_HORARIO: {MOSTRAR_HORARIO}")  # Debug para verificar el valor de MOSTRAR_HORARIO
+    logger.debug(f"Valor de MOSTRAR_HORARIO: {MOSTRAR_HORARIO}")
     # Si el "portero" no devuelve un usuario, al login directo
     if not user or user.activo < 1 or MOSTRAR_HORARIO == 0:
         return RedirectResponse(url="/login", status_code=status.HTTP_303_SEE_OTHER)
