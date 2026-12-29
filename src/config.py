@@ -59,3 +59,10 @@ MOSTRAR_HORARIO = int(os.getenv("MOSTRAR_HORARIO"))
 
 # 8. Variable de entorno (develop, staging, produccion)
 ENTORNO = os.getenv("ENTORNO", "DEVELOP").upper()
+
+# 9. Usuarios invitados (separados por coma)
+CUENTAS_INVITADAS: set[str] = {
+    email.strip().lower()
+    for email in os.getenv("CUENTAS_INVITADAS", "").split(",")
+    if email.strip()
+}

@@ -7,11 +7,15 @@ from sqlalchemy.orm import Session
 from src.utils.db_tools import get_read_db, get_write_db
 from src.utils.auth import verificar_admin, usuario_obligatorio, verificar_password, obtener_password_hash, enviar_correo_cambio_estado
 from src.models.models import Usuario
-from src.config import TELEGRAM_BOT_API_KEY
+from src.config import TELEGRAM_BOT_API_KEY, CUENTAS_INVITADAS
 
 router = APIRouter(prefix="/api/usuarios", tags=["usuarios"])
 
 logger = logging.getLogger("AAMM-APP-usuarios")
+
+def _es_cuenta_invitada(usuario: Usuario) -> bool:
+    email = (usuario.email or "").strip().lower()
+    return email in CUENTAS_INVITADAS
 
 ########################################
 # /listado-completo
@@ -109,6 +113,14 @@ def cambiar_estatus_desde_bot(
 
 @router.put("/cambiar-password", dependencies=[Depends(usuario_obligatorio)])
 def cambiar_password(pass_actual: str, pass_nueva: str, db: Session = Depends(get_write_db), usuario: Usuario = Depends(usuario_obligatorio)):
+    
+    if _es_cuenta_invitada(usuario):
+        logger.warning(f"Bloqueado cambio de contraseña para cuenta demo ID_USUARIO[{usuario.idusuario}]")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="La cuenta invitada de demostración no puede cambiar su contraseña."
+        )
+    
     usuario = db.query(Usuario).filter(Usuario.idusuario == usuario.idusuario).first()
     # 1. Verificar pass actual
     if not verificar_password(pass_actual, usuario.password):
@@ -177,6 +189,13 @@ def eliminar_mi_cuenta(
     usuario: Usuario = Depends(usuario_obligatorio)
 ):
     """Permite al usuario logueado borrar su propia cuenta permanentemente"""
+    if _es_cuenta_invitada(usuario):
+        logger.warning(f"Bloqueada eliminación para cuenta demo ID_USUARIO[{usuario.idusuario}]")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="La cuenta invitada de demostración no puede eliminarse."
+        )
+    
     # 1. Buscamos al usuario en la base de datos
     db_user = db.query(Usuario).filter(Usuario.idusuario == usuario.idusuario).first()
     

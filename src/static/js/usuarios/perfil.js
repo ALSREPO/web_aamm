@@ -47,3 +47,23 @@
             alert("❌ " + (error.detail || "No se pudo procesar la eliminación de la cuenta"));
         }
     };
+
+    const esInvitado = document.getElementById('perfil-root')?.dataset.esInvitado === 'true';
+
+    if (esInvitado) {
+        const formPass = document.getElementById('form-password');
+        const btnEliminar = document.getElementById('btn-eliminar-cuenta');
+
+        formPass.querySelectorAll('input, button').forEach(el => {
+            el.disabled = true;
+            el.classList.add('opacity-50', 'cursor-not-allowed');
+        });
+
+        btnEliminar.disabled = true;
+        btnEliminar.classList.add('opacity-50', 'cursor-not-allowed');
+
+        const aviso = document.createElement('p');
+        aviso.className = 'mt-3 text-xs text-amber-600 dark:text-amber-400 font-semibold';
+        aviso.textContent = 'Modo demostración: esta acción está deshabilitada para la cuenta invitada.';
+        formPass.appendChild(aviso);
+    }
