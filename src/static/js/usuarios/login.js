@@ -1,30 +1,46 @@
-document.getElementById('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault(); // <--- ESTO evita que la URL cambie y la página se recargue
-    
-    const email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
+const loginForm = document.getElementById('loginForm');
+const emailInput = document.getElementById('email');
+const passwordInput = document.getElementById('password');
+const errorDiv = document.getElementById('error-message');
+const guestLoginBtn = document.getElementById('guestLoginBtn');
+
+const GUEST_CREDENTIALS = {
+    email: 'invitado@a.com',
+    password: '12345678'
+};
+
+async function submitLogin(email, password) {
+    errorDiv.classList.add('hidden');
+    errorDiv.textContent = '';
 
     try {
         const response = await fetch('/api/autenticacion/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password }) // Enviamos el JSON que espera el Schema
+            body: JSON.stringify({ email, password })
         });
 
         const result = await response.json();
 
         if (response.ok) {
-            // Si el login es exitoso, FastAPI ya nos envió la cookie.
-            // Solo tenemos que movernos a la home.
-            window.location.href = "/";
+            window.location.href = '/';
         } else {
-            // Mostramos el error (ej: "Email o contraseña incorrectos")
-			const errorDiv = document.getElementById('error-message');
-			errorDiv.textContent = result.detail || "Error al iniciar sesión";
-			errorDiv.classList.remove('hidden');
+            errorDiv.textContent = result.detail || 'Error al iniciar sesión';
+            errorDiv.classList.remove('hidden');
         }
     } catch (error) {
-        console.error("Error:", error);
-        alert("Error de conexión con el servidor");
+        console.error('Error:', error);
+        alert('Error de conexión con el servidor');
     }
+}
+
+loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await submitLogin(emailInput.value, passwordInput.value);
+});
+
+guestLoginBtn?.addEventListener('click', async () => {
+    emailInput.value = GUEST_CREDENTIALS.email;
+    passwordInput.value = GUEST_CREDENTIALS.password;
+    await submitLogin(GUEST_CREDENTIALS.email, GUEST_CREDENTIALS.password);
 });

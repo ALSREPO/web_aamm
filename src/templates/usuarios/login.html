@@ -5,18 +5,28 @@
 {% block content %}
 <div class="max-w-md mx-auto mt-10">
     <div class="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700">
-        <h2 class="text-2xl font-bold text-center mb-6">Acceder a WebAAMM</h2>
+        <h2 class="text-2xl font-bold text-center mb-4">Acceder a WebAAMM</h2>
+
+        <!-- Aviso discreto para visitantes -->
+        <div class="mb-5 text-xs text-slate-600 dark:text-slate-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
+            <p class="font-semibold text-amber-800 dark:text-amber-300 mb-1">Modo demostración</p>
+            <p>
+                Puedes probar la web sin registrarte con la cuenta invitada:
+                <span class="font-mono">invitado@a.com</span> / <span class="font-mono">12345678</span>.
+                Los datos de esta cuenta son compartidos y de prueba.
+            </p>
+        </div>
         
         <form id="loginForm" class="space-y-4">
             <div>
                 <label class="block text-sm font-medium mb-1">Email</label>
-                <input type="email" name="email" id="email" required 
+                <input type="email" name="email" id="email" autocomplete="email" required 
                     class="w-full px-4 py-2 rounded-lg border dark:border-slate-600 bg-transparent outline-none">
             </div>
             
             <div>
                 <label class="block text-sm font-medium mb-1">Contraseña</label>
-                <input type="password" name="password" id="password" required 
+                <input type="password" name="password" id="password" autocomplete="current-password" required 
                     class="w-full px-4 py-2 rounded-lg border dark:border-slate-600 bg-transparent outline-none">
             </div>
 			
@@ -26,6 +36,11 @@
             <button type="submit" 
                 class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
                 Entrar
+            </button>
+
+            <button type="button" id="guestLoginBtn"
+                class="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 font-semibold py-2 px-4 rounded-lg border border-slate-300 dark:border-slate-600 transition-colors">
+                Entrar como invitado (demo)
             </button>
         </form>
 		
