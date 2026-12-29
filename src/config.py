@@ -4,6 +4,8 @@ from dotenv import load_dotenv
 
 load_dotenv(override=False)
 
+ENTORNO = os.environ.get("ENTORNO")
+
 # 1. Configuración de la conexión a la base de datos (Dinámica)
 db_config = {
     "host": os.environ.get("DB_HOST", "localhost"),
@@ -66,3 +68,9 @@ CUENTAS_INVITADAS: set[str] = {
     for email in os.getenv("CUENTAS_INVITADAS", "").split(",")
     if email.strip()
 }
+# 8. Configuración para notificaciones push (VAPID keys)
+VAPID_PUBLIC_KEY = os.getenv("VAPID_PUBLIC_KEY")
+VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY")
+
+# 9. Variable de entorno (develop, staging, produccion)
+ENTORNO = os.getenv("ENTORNO", "DEVELOP").upper()
