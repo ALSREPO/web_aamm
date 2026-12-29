@@ -3,6 +3,12 @@
 {% block title %}Perfil {{ user.nombre }} {% endblock %}
 
 {% block content %}
+<div
+    id="perfil-root"
+    data-es-invitado="{{ 'true' if es_cuenta_invitada else 'false' }}"
+    class="max-w-2xl mx-auto px-4 py-12"
+>
+
 <div class="max-w-2xl mx-auto px-4 py-12">
     <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 shadow-sm border border-slate-100 dark:border-slate-700">
         
