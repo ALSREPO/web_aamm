@@ -59,6 +59,15 @@ TELEGRAM_BOT_API_KEY = os.getenv("TELEGRAM_BOT_API_KEY")
 # 7. Configuración para mostrar/ocultar el horario
 MOSTRAR_HORARIO = int(os.getenv("MOSTRAR_HORARIO"))
 
+# 8. Variable de entorno (develop, staging, produccion)
+ENTORNO = os.getenv("ENTORNO", "DEVELOP").upper()
+
+# 9. Usuarios invitados (separados por coma)
+CUENTAS_INVITADAS: set[str] = {
+    email.strip().lower()
+    for email in os.getenv("CUENTAS_INVITADAS", "").split(",")
+    if email.strip()
+}
 # 8. Configuración para notificaciones push (VAPID keys)
 VAPID_PUBLIC_KEY = os.getenv("VAPID_PUBLIC_KEY")
 VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY")
