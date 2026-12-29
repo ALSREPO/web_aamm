@@ -10,7 +10,7 @@ from typing import Optional
 from src.models.models import Usuario
 from src.models.horarios import HorarioClase # Importa tu nuevo modelo
 from sqlalchemy import asc
-from src.config import NUMERO_TECNICAS_POR_PAGINA, LOG_FILE_PATH, MOSTRAR_HORARIO, ENTORNO, CUENTAS_INVITADAS
+from src.config import NUMERO_TECNICAS_POR_PAGINA, LOG_FILE_PATH, MOSTRAR_HORARIO, VAPID_PUBLIC_KEY, ENTORNO, CUENTAS_INVITADAS
 
 router = APIRouter(prefix="", tags=["FrontEnd"])
 
@@ -79,7 +79,7 @@ async def pagina_perfil(request: Request, user: Usuario = Depends(obtener_usuari
     
     email_usuario = (user.email or "").strip().lower()
     es_cuenta_invitada = email_usuario in CUENTAS_INVITADAS
-    return templates.TemplateResponse("usuarios/perfil.html", {"request": request, "user": user, "MOSTRAR_HORARIO" : MOSTRAR_HORARIO, "es_cuenta_invitada": es_cuenta_invitada,})
+    return templates.TemplateResponse("usuarios/perfil.html", {"request": request, "user": user, "MOSTRAR_HORARIO" : MOSTRAR_HORARIO, "VAPID_PUBLIC_KEY": VAPID_PUBLIC_KEY, "es_cuenta_invitada": es_cuenta_invitada,})
 
 
 @router.get("/admin/gestion-usuarios", response_class=HTMLResponse)
