@@ -35,6 +35,8 @@ class Usuario(Base):
     email_verificado = Column(Boolean, default=False)
     flag_seminario = Column(Boolean, default=False)
 
+    suscripciones_push = relationship("SuscripcionPush", back_populates="usuario", cascade="all, delete-orphan")
+
 
 
 class Disciplina(Base):
